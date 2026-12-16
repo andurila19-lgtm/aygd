@@ -348,8 +348,11 @@ const apiBase = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
       html, body { overflow-x: hidden; }
       .container { width: 100%; padding-inline: 16px; }
       .brand-text span { display: none; }
-      .nav-actions { gap: 6px; }
-      .icon-btn { min-width: 40px; min-height: 40px; padding: 0 10px; font-size: 0.8rem; }
+      .nav-actions #lang-toggle,
+      .nav-actions #theme-toggle,
+      .nav-actions #btn-materials { display: none; }
+      .drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+      .icon-btn { min-width: 40px; min-height: 40px; padding: 0 12px; font-size: 0.85rem; }
       .countdown { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 100%; }
       .hero-actions { flex-direction: column; align-items: stretch; }
       .hero-actions .btn { width: 100%; justify-content: center; }
