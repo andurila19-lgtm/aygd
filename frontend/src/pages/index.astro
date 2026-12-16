@@ -14,7 +14,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
     :root {
       --crimson: #A8161F;
@@ -833,7 +833,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
   </div>
 
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script is:inline src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     (function () {
       'use strict';
@@ -1218,7 +1218,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
           L.marker(pt.coords).addTo(map).bindPopup('<strong>' + pt.title + '</strong><br>' + pt.desc);
         });
       } else {
-        mapEl.innerHTML = '<div style="padding:20px;text-align:center;">Peta interaktif membutuhkan koneksi internet untuk memuat ubin peta. Koordinat utama: Prime Park Mataram (-8.5770, 116.1005), UNRAM (-8.5882, 116.0929), Bandara LOP (-8.7581, 116.2764).</div>';
+        mapEl.innerHTML = '<iframe title="Peta Lokasi AYGD Summit 2027 Lombok" src="https://www.openstreetmap.org/export/embed.html?bbox=116.05%2C-8.78%2C116.30%2C-8.55&amp;layer=mapnik&amp;marker=-8.5770%2C116.1005" style="width:100%;height:100%;border:0;border-radius:12px;" loading="lazy"></iframe>';
       }
     })();
   </script>
