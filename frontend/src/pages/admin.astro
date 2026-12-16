@@ -1,0 +1,411 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
+---
+
+<BaseLayout title="Admin CMS — AYGD Summit 2027">
+  <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Headless CMS</span>
+        <h1 class="mt-1 font-serif text-3xl font-bold">Editor Konten AYGD Summit 2027</h1>
+      </div>
+      <a href="/" class="rounded-xl border border-ink/20 px-4 py-2 text-sm font-semibold hover:border-crimson dark:border-cream/20">
+        ← Lihat Website
+      </a>
+    </div>
+
+    <form id="cms-form" data-api-base={apiBaseUrl} class="space-y-6 rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312]">
+      <div>
+        <label for="cms-token" class="block text-xs font-bold uppercase tracking-wider">Admin Token (Bearer) *</label>
+        <input
+          id="cms-token"
+          type="password"
+          required
+          placeholder="Masukkan CMS_ADMIN_TOKEN (default: aygd-admin-2027)"
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20"
+        />
+      </div>
+
+      <fieldset class="space-y-4 border-t border-ink/10 pt-5 dark:border-cream/10">
+        <legend class="font-serif text-xl font-bold text-crimson dark:text-gold">1. Hero &amp; Countdown</legend>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="hero-dates" class="block text-xs font-semibold uppercase">Tanggal Acara</label>
+            <input id="hero-dates" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+          </div>
+          <div>
+            <label for="hero-location" class="block text-xs font-semibold uppercase">Lokasi</label>
+            <input id="hero-location" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+          </div>
+        </div>
+        <div>
+          <label for="hero-title" class="block text-xs font-semibold uppercase">Judul Utama</label>
+          <input id="hero-title" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+        </div>
+        <div>
+          <label for="hero-desc" class="block text-xs font-semibold uppercase">Deskripsi Hero</label>
+          <textarea id="hero-desc" rows="3" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20"></textarea>
+        </div>
+        <div>
+          <label for="hero-target" class="block text-xs font-semibold uppercase">Target Countdown (ISO 8601)</label>
+          <input id="hero-target" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+        </div>
+      </fieldset>
+
+      <fieldset class="space-y-4 border-t border-ink/10 pt-5 dark:border-cream/10">
+        <legend class="font-serif text-xl font-bold text-crimson dark:text-gold">2. Tentang Summit</legend>
+        <div>
+          <label for="about-title" class="block text-xs font-semibold uppercase">Judul Bagian Tentang</label>
+          <input id="about-title" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+        </div>
+        <div>
+          <label for="about-desc" class="block text-xs font-semibold uppercase">Deskripsi Latar Belakang</label>
+          <textarea id="about-desc" rows="3" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="space-y-4 border-t border-ink/10 pt-5 dark:border-cream/10">
+        <legend class="font-serif text-xl font-bold text-crimson dark:text-gold">3. Kontak Resmi</legend>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="contact-sec" class="block text-xs font-semibold uppercase">Email Sekretariat</label>
+            <input id="contact-sec" type="email" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+          </div>
+          <div>
+            <label for="contact-part" class="block text-xs font-semibold uppercase">Email Kemitraan</label>
+            <input id="contact-part" type="email" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+          </div>
+          <div>
+            <label for="contact-venue" class="block text-xs font-semibold uppercase">Lokasi Venue</label>
+            <input id="contact-venue" type="text" required class="mt-1 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm dark:border-cream/20" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="flex items-center gap-4 pt-2">
+        <button type="submit" class="rounded-xl bg-crimson px-6 py-3 text-sm font-bold text-cream hover:bg-crimson-dark">
+          Simpan Perubahan CMS
+        </button>
+        <p id="cms-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+      </div>
+    </form>
+
+    <section class="mt-12 space-y-6 rounded-2xl border border-gold/25 bg-white p-6 dark:bg-charcoal/70">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gold/20 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-crimson dark:text-gold">Check-in & Daftar Peserta Event</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Gunakan Admin Token di atas untuk memuat data peserta dan melakukan check-in di lokasi.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="load-reg-btn" type="button" class="rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-cream hover:bg-crimson-dark">
+            Muat Data Peserta
+          </button>
+          <button id="export-csv-btn" type="button" class="rounded-xl border border-gold/40 px-4 py-2 text-xs font-bold hover:bg-gold/10">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-4" id="reg-stats">
+        <div class="rounded-xl border border-gold/20 p-3 text-center">
+          <p class="text-xs text-slate-500">Total Pendaftar</p>
+          <p id="stat-total" class="text-2xl font-bold">-</p>
+        </div>
+        <div class="rounded-xl border border-gold/20 p-3 text-center">
+          <p class="text-xs text-slate-500">Delegasi</p>
+          <p id="stat-delegates" class="text-2xl font-bold">-</p>
+        </div>
+        <div class="rounded-xl border border-gold/20 p-3 text-center">
+          <p class="text-xs text-slate-500">Partner</p>
+          <p id="stat-partners" class="text-2xl font-bold">-</p>
+        </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 text-center">
+          <p class="text-xs text-emerald-700 dark:text-emerald-300">Sudah Check-in</p>
+          <p id="stat-checkedin" class="text-2xl font-bold text-emerald-700 dark:text-emerald-300">-</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="checkin-ticket-input"
+          type="text"
+          placeholder="Masukkan / Scan ID Tiket (contoh: DEL-A1B2C3D4)"
+          class="flex-1 rounded-xl border border-gold/30 bg-ivory px-3 py-2 text-sm font-mono uppercase dark:bg-obsidian"
+        />
+        <button id="checkin-submit-btn" type="button" class="rounded-xl bg-emerald-700 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-800">
+          Check-in Tiket
+        </button>
+      </div>
+      <p id="checkin-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-gold/20 text-slate-500 uppercase">
+              <th class="py-2 pr-3">ID Tiket</th>
+              <th class="py-2 pr-3">Tipe</th>
+              <th class="py-2 pr-3">Nama / Organisasi</th>
+              <th class="py-2 pr-3">Email & WA</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="reg-table-body">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-500">Klik "Muat Data Peserta" untuk menampilkan daftar pendaftar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('cms-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('cms-status');
+  const apiBase = form?.getAttribute('data-api-base') || 'http://localhost:8080';
+  let currentStats: Array<{ value: string; label: string }> = [];
+
+  async function loadCMS() {
+    try {
+      const res = await fetch(`${apiBase}/api/v1/cms/content`);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentStats = data.stats || [];
+      (document.getElementById('hero-dates') as HTMLInputElement).value = data.hero?.dates || '';
+      (document.getElementById('hero-location') as HTMLInputElement).value = data.hero?.location || '';
+      (document.getElementById('hero-title') as HTMLInputElement).value = data.hero?.title || '';
+      (document.getElementById('hero-desc') as HTMLTextAreaElement).value = data.hero?.description || '';
+      (document.getElementById('hero-target') as HTMLInputElement).value = data.hero?.target_iso || '';
+      (document.getElementById('about-title') as HTMLInputElement).value = data.about?.title || '';
+      (document.getElementById('about-desc') as HTMLTextAreaElement).value = data.about?.description || '';
+      (document.getElementById('contact-sec') as HTMLInputElement).value = data.contact?.secretariat_email || '';
+      (document.getElementById('contact-part') as HTMLInputElement).value = data.contact?.partnership_email || '';
+      (document.getElementById('contact-venue') as HTMLInputElement).value = data.contact?.venue || '';
+    } catch {
+      if (statusEl) statusEl.textContent = 'Gagal memuat data CMS dari backend.';
+    }
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!statusEl) return;
+    const token = (document.getElementById('cms-token') as HTMLInputElement).value.trim();
+    const payload = {
+      hero: {
+        dates: (document.getElementById('hero-dates') as HTMLInputElement).value,
+        location: (document.getElementById('hero-location') as HTMLInputElement).value,
+        title: (document.getElementById('hero-title') as HTMLInputElement).value,
+        description: (document.getElementById('hero-desc') as HTMLTextAreaElement).value,
+        target_iso: (document.getElementById('hero-target') as HTMLInputElement).value,
+      },
+      stats: currentStats,
+      about: {
+        title: (document.getElementById('about-title') as HTMLInputElement).value,
+        description: (document.getElementById('about-desc') as HTMLTextAreaElement).value,
+      },
+      contact: {
+        secretariat_email: (document.getElementById('contact-sec') as HTMLInputElement).value,
+        partnership_email: (document.getElementById('contact-part') as HTMLInputElement).value,
+        venue: (document.getElementById('contact-venue') as HTMLInputElement).value,
+      },
+    };
+
+    statusEl.textContent = 'Menyimpan...';
+    try {
+      const res = await fetch(`${apiBase}/api/v1/cms/content`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
+      statusEl.textContent = data.message || 'Tersimpan!';
+      statusEl.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+    } catch (err) {
+      statusEl.textContent = err instanceof Error ? err.message : 'Terjadi kesalahan.';
+      statusEl.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+    }
+  });
+
+  loadCMS();
+
+  type RegRecord = {
+    id: string;
+    type: string;
+    created_at: string;
+    name: string;
+    email: string;
+    whatsapp: string;
+    country_or_contact: string;
+    institution_or_tier: string;
+    checked_in: boolean;
+    checked_in_at?: string;
+  };
+
+  let cachedRegistrations: RegRecord[] = [];
+  const checkinStatusEl = document.getElementById('checkin-status');
+  const regTableBody = document.getElementById('reg-table-body');
+
+  function getAdminToken(): string {
+    return (document.getElementById('cms-token') as HTMLInputElement | null)?.value.trim() || '';
+  }
+
+  function renderRegistrations(records: RegRecord[]) {
+    cachedRegistrations = records;
+    const total = records.length;
+    const delegates = records.filter((r) => r.type === 'delegate').length;
+    const partners = records.filter((r) => r.type === 'partner').length;
+    const checkedIn = records.filter((r) => r.checked_in).length;
+
+    const setVal = (id: string, val: number) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+    setVal('stat-total', total);
+    setVal('stat-delegates', delegates);
+    setVal('stat-partners', partners);
+    setVal('stat-checkedin', checkedIn);
+
+    if (!regTableBody) return;
+    if (records.length === 0) {
+      regTableBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada pendaftar.</td></tr>';
+      return;
+    }
+
+    regTableBody.innerHTML = records
+      .map(
+        (r) => `
+      <tr class="border-b border-gold/10 hover:bg-gold/5">
+        <td class="py-2.5 pr-3 font-mono font-bold text-crimson dark:text-gold">${r.id}</td>
+        <td class="py-2.5 pr-3 uppercase">${r.type}</td>
+        <td class="py-2.5 pr-3">
+          <div class="font-semibold">${r.name}</div>
+          <div class="text-[11px] text-slate-500">${r.institution_or_tier} • ${r.country_or_contact}</div>
+        </td>
+        <td class="py-2.5 pr-3">
+          <div>${r.email}</div>
+          <div class="text-[11px] text-slate-500">${r.whatsapp}</div>
+        </td>
+        <td class="py-2.5 pr-3">
+          ${
+            r.checked_in
+              ? `<span class="inline-block rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 px-2 py-0.5 font-semibold">Checked-in</span>`
+              : `<span class="inline-block rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 px-2 py-0.5">Terdaftar</span>`
+          }
+        </td>
+        <td class="py-2.5 text-right">
+          ${
+            r.checked_in
+              ? `<span class="text-[11px] text-slate-400">Selesai</span>`
+              : `<button type="button" data-checkin-id="${r.id}" class="row-checkin-btn rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-800">Check-in</button>`
+          }
+        </td>
+      </tr>`,
+      )
+      .join('');
+
+    regTableBody.querySelectorAll('.row-checkin-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-checkin-id');
+        if (id) performCheckIn(id);
+      });
+    });
+  }
+
+  async function loadRegistrations() {
+    const token = getAdminToken();
+    if (!token) {
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = 'Masukkan Admin Token terlebih dahulu.';
+        checkinStatusEl.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/registrations`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat data peserta.');
+      renderRegistrations(data.data || []);
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = `Berhasil memuat ${data.total ?? 0} pendaftar.`;
+        checkinStatusEl.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+      }
+    } catch (err) {
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = err instanceof Error ? err.message : 'Gagal memuat data.';
+        checkinStatusEl.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+      }
+    }
+  }
+
+  async function performCheckIn(ticketId: string) {
+    const token = getAdminToken();
+    if (!token) {
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = 'Masukkan Admin Token terlebih dahulu.';
+        checkinStatusEl.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/checkin`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id: ticketId.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Check-in gagal.');
+
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = `Check-in berhasil: ${data.data?.name || ticketId} (${data.data?.id || ticketId})`;
+        checkinStatusEl.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+      }
+      await loadRegistrations();
+    } catch (err) {
+      if (checkinStatusEl) {
+        checkinStatusEl.textContent = err instanceof Error ? err.message : 'Check-in gagal.';
+        checkinStatusEl.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+      }
+    }
+  }
+
+  document.getElementById('load-reg-btn')?.addEventListener('click', loadRegistrations);
+  document.getElementById('checkin-submit-btn')?.addEventListener('click', () => {
+    const input = document.getElementById('checkin-ticket-input') as HTMLInputElement | null;
+    if (input?.value.trim()) {
+      performCheckIn(input.value.trim());
+      input.value = '';
+    }
+  });
+
+  document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+    if (cachedRegistrations.length === 0) return;
+    const headers = ['ID', 'Type', 'Name', 'Email', 'WhatsApp', 'CountryOrContact', 'InstitutionOrTier', 'CheckedIn', 'CheckedInAt'];
+    const rows = cachedRegistrations.map((r) =>
+      [r.id, r.type, r.name, r.email, r.whatsapp, r.country_or_contact, r.institution_or_tier, String(r.checked_in), r.checked_in_at || '']
+        .map((v) => `"${String(v).replaceAll('"', '""')}"`)
+        .join(','),
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aygd-2027-registrations.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>

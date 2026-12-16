@@ -1,0 +1,64 @@
+---
+import { FAQ_ITEMS } from '../data/eventData';
+---
+
+<section id="faq" class="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+  <div class="mb-10 text-center">
+    <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Informasi Umum</span>
+    <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+      Pertanyaan yang Sering Diajukan
+    </h2>
+  </div>
+
+  <div class="space-y-3" id="faq-accordion">
+    {FAQ_ITEMS.map((item, idx) => (
+      <div class="rounded-2xl border border-ink/10 bg-white dark:border-cream/10 dark:bg-white/5">
+        <h3>
+          <button
+            type="button"
+            id={`faq-btn-${idx}`}
+            aria-expanded="false"
+            aria-controls={`faq-panel-${idx}`}
+            class="faq-trigger flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-2xl"
+          >
+            <span>{item.question}</span>
+            <svg
+              class="faq-icon h-5 w-5 shrink-0 text-crimson transition-transform duration-200 dark:text-gold"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </h3>
+        <div
+          id={`faq-panel-${idx}`}
+          role="region"
+          aria-labelledby={`faq-btn-${idx}`}
+          class="faq-panel hidden px-5 pb-4 text-sm leading-relaxed text-ink/75 dark:text-cream/75"
+        >
+          {item.answer}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const triggers = document.querySelectorAll<HTMLButtonElement>('.faq-trigger');
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const panelId = btn.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const icon = btn.querySelector('.faq-icon');
+
+      btn.setAttribute('aria-expanded', String(!expanded));
+      panel?.classList.toggle('hidden', expanded);
+      icon?.classList.toggle('rotate-180', !expanded);
+    });
+  });
+</script>

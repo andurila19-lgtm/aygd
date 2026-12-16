@@ -1,0 +1,366 @@
+---
+import { COMMISSIONS, SELECTION_STEPS, SPONSORSHIP_TIERS } from '../data/eventData';
+
+const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
+---
+
+<section id="delegasi" class="bg-white/60 py-16 dark:bg-white/[0.02] sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="mb-10 max-w-2xl">
+      <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Pendaftaran Delegasi</span>
+      <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+        Alur Seleksi &amp; Registrasi
+      </h2>
+      <p class="mt-3 text-sm text-ink/75 dark:text-cream/75 sm:text-base">
+        Terbuka untuk pemuda usia 18–30 tahun dari 11 negara ASEAN. Tersedia jalur Fully Funded dan Partially Funded.
+      </p>
+    </div>
+
+    <div class="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {SELECTION_STEPS.map((item) => (
+        <div class="rounded-2xl border border-ink/10 bg-white p-5 dark:border-cream/10 dark:bg-white/5">
+          <span class="font-serif text-2xl font-bold text-crimson dark:text-gold">{item.step}</span>
+          <h3 class="mt-2 font-semibold">{item.title}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink/70 dark:text-cream/70">{item.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <form
+      id="delegate-form"
+      data-api-base={apiBaseUrl}
+      class="rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312] sm:p-8"
+    >
+      <h3 class="font-serif text-2xl font-bold">Formulir Pendaftaran Delegasi</h3>
+      <p class="mt-1 text-sm text-ink/70 dark:text-cream/70">
+        Pastikan tautan CV dan esai dapat diakses publik (Google Drive / Notion / PDF link).
+      </p>
+
+      <!-- Honeypot anti-spam -->
+      <div class="hidden" aria-hidden="true">
+        <label for="del-honeypot">Website URL</label>
+        <input id="del-honeypot" name="website_url" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="del-name" class="block text-xs font-semibold uppercase tracking-wider">Nama Lengkap *</label>
+          <input
+            id="del-name"
+            name="full_name"
+            type="text"
+            required
+            placeholder="cth. Nadia Putri"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-email" class="block text-xs font-semibold uppercase tracking-wider">Email Aktif *</label>
+          <input
+            id="del-email"
+            name="email"
+            type="email"
+            required
+            placeholder="nama@domain.com"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-whatsapp" class="block text-xs font-semibold uppercase tracking-wider">Nomor WhatsApp *</label>
+          <input
+            id="del-whatsapp"
+            name="whatsapp"
+            type="tel"
+            required
+            placeholder="+6281234567890 / 081234567890"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-country" class="block text-xs font-semibold uppercase tracking-wider">Negara Asal (ASEAN) *</label>
+          <select
+            id="del-country"
+            name="country"
+            required
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-cream px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:bg-[#1a1312] dark:focus:border-gold"
+          >
+            <option value="">-- Pilih Negara ASEAN --</option>
+            <option value="Brunei Darussalam">Brunei Darussalam</option>
+            <option value="Cambodia">Cambodia</option>
+            <option value="Indonesia">Indonesia</option>
+            <option value="Laos">Laos</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Myanmar">Myanmar</option>
+            <option value="Philippines">Philippines</option>
+            <option value="Singapore">Singapore</option>
+            <option value="Thailand">Thailand</option>
+            <option value="Timor-Leste">Timor-Leste</option>
+            <option value="Vietnam">Vietnam</option>
+          </select>
+        </div>
+        <div>
+          <label for="del-institution" class="block text-xs font-semibold uppercase tracking-wider">Institusi / Organisasi *</label>
+          <input
+            id="del-institution"
+            name="institution"
+            type="text"
+            required
+            placeholder="Universitas Mataram / Komunitas"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-funding" class="block text-xs font-semibold uppercase tracking-wider">Kategori Pendanaan *</label>
+          <select
+            id="del-funding"
+            name="funding_track"
+            required
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-cream px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:bg-[#1a1312] dark:focus:border-gold"
+          >
+            <option value="fully_funded">Fully Funded</option>
+            <option value="partially_funded">Partially Funded</option>
+          </select>
+        </div>
+        <div>
+          <label for="del-commission" class="block text-xs font-semibold uppercase tracking-wider">Pilihan Komisi *</label>
+          <select
+            id="del-commission"
+            name="commission"
+            required
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-cream px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:bg-[#1a1312] dark:focus:border-gold"
+          >
+            {COMMISSIONS.map((c) => (
+              <option value={`${c.code}: ${c.title}`}>{c.code} — {c.title}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label for="del-cv" class="block text-xs font-semibold uppercase tracking-wider">Tautan Berkas CV &amp; Esai (URL) *</label>
+          <input
+            id="del-cv"
+            name="document_url"
+            type="url"
+            required
+            placeholder="https://drive.google.com/..."
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          class="rounded-xl bg-crimson px-6 py-3 text-sm font-bold text-cream shadow-sm hover:bg-crimson-dark transition-colors disabled:opacity-60"
+        >
+          Kirim Pendaftaran Delegasi
+        </button>
+        <p id="delegate-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="mitra" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+  <div class="mb-10 max-w-2xl">
+    <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Kemitraan &amp; Sponsor</span>
+    <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+      Paket Sponsorship &amp; Kolaborasi
+    </h2>
+    <p class="mt-3 text-sm text-ink/75 dark:text-cream/75 sm:text-base">
+      Bergabunglah sebagai mitra strategis dalam mendukung diplomasi pemuda ASEAN dan pelestarian geowisata Lombok.
+    </p>
+  </div>
+
+  <div class="mb-12 grid gap-5 lg:grid-cols-3">
+    {SPONSORSHIP_TIERS.map((tier) => (
+      <article
+        class:list={[
+          'rounded-2xl border p-6',
+          tier.highlighted
+            ? 'border-crimson bg-crimson-dark text-cream shadow-md'
+            : 'border-ink/10 bg-white dark:border-cream/10 dark:bg-white/5',
+        ]}
+      >
+        <span
+          class:list={[
+            'inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
+            tier.highlighted ? 'bg-gold text-ink' : 'bg-crimson/10 text-crimson dark:bg-gold/15 dark:text-gold',
+          ]}
+        >
+          {tier.badge}
+        </span>
+        <h3 class="mt-3 font-serif text-2xl font-bold">{tier.name}</h3>
+        <ul class="mt-4 space-y-2.5 text-sm leading-relaxed opacity-90">
+          {tier.benefits.map((b) => (
+            <li class="flex gap-2">
+              <span class="text-gold" aria-hidden="true">•</span>
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+
+  <form
+    id="partner-form"
+    data-api-base={apiBaseUrl}
+    class="rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312] sm:p-8"
+  >
+    <h3 class="font-serif text-2xl font-bold">Formulir Kemitraan &amp; Sponsor</h3>
+    <p class="mt-1 text-sm text-ink/70 dark:text-cream/70">
+      Tim Partnership kami akan menghubungi Anda maksimal 2x24 jam kerja.
+    </p>
+
+    <div class="hidden" aria-hidden="true">
+      <label for="prt-honeypot">Website URL</label>
+      <input id="prt-honeypot" name="website_url" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="prt-org" class="block text-xs font-semibold uppercase tracking-wider">Nama Instansi / Perusahaan *</label>
+        <input
+          id="prt-org"
+          name="organization_name"
+          type="text"
+          required
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+        />
+      </div>
+      <div>
+        <label for="prt-pic" class="block text-xs font-semibold uppercase tracking-wider">Nama Narahubung (PIC) *</label>
+        <input
+          id="prt-pic"
+          name="contact_person"
+          type="text"
+          required
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+        />
+      </div>
+      <div>
+        <label for="prt-email" class="block text-xs font-semibold uppercase tracking-wider">Email Resmi *</label>
+        <input
+          id="prt-email"
+          name="email"
+          type="email"
+          required
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+        />
+      </div>
+      <div>
+        <label for="prt-whatsapp" class="block text-xs font-semibold uppercase tracking-wider">Nomor WhatsApp *</label>
+        <input
+          id="prt-whatsapp"
+          name="whatsapp"
+          type="tel"
+          required
+          placeholder="+6281234567890"
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+        />
+      </div>
+      <div>
+        <label for="prt-tier" class="block text-xs font-semibold uppercase tracking-wider">Kategori Kemitraan *</label>
+        <select
+          id="prt-tier"
+          name="partnership_tier"
+          required
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-cream px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:bg-[#1a1312] dark:focus:border-gold"
+        >
+          <option value="platinum">Platinum Partner</option>
+          <option value="gold">Gold Partner</option>
+          <option value="community_media">Community &amp; Media Partner</option>
+        </select>
+      </div>
+      <div>
+        <label for="prt-notes" class="block text-xs font-semibold uppercase tracking-wider">Catatan / Bentuk Dukungan</label>
+        <input
+          id="prt-notes"
+          name="notes"
+          type="text"
+          placeholder="Opsional"
+          class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+        />
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-4">
+      <button
+        type="submit"
+        class="rounded-xl bg-crimson px-6 py-3 text-sm font-bold text-cream shadow-sm hover:bg-crimson-dark transition-colors disabled:opacity-60"
+      >
+        Kirim Pengajuan Kemitraan
+      </button>
+      <p id="partner-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+    </div>
+  </form>
+</section>
+
+<script>
+  function wireForm(formId: string, statusId: string, endpoint: string) {
+    const form = document.getElementById(formId) as HTMLFormElement | null;
+    const status = document.getElementById(statusId);
+    if (!form || !status) return;
+
+    const apiBase = form.getAttribute('data-api-base') || 'http://localhost:8080';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (submitBtn) submitBtn.disabled = true;
+
+      status.textContent = 'Mengirim data...';
+      status.className = 'text-sm font-medium text-ink/70 dark:text-cream/70';
+
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(`${apiBase}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Gagal mengirim pendaftaran. Periksa kembali isian Anda.');
+        }
+        status.textContent = data.message || 'Pendaftaran berhasil diterima!';
+        status.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+
+        if (data.id) {
+          const existingTicket = form.parentElement?.querySelector('.eticket-card');
+          if (existingTicket) existingTicket.remove();
+
+          const name = String(payload.full_name || payload.organization_name || 'Peserta');
+          const role = formId.includes('delegate') ? 'Delegate' : 'Partner / Sponsor';
+          const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(data.id)}`;
+
+          const card = document.createElement('div');
+          card.className = 'eticket-card mt-5 p-5 rounded-2xl border-2 border-dashed border-gold/60 bg-ivory dark:bg-obsidian/80 flex flex-col sm:flex-row items-center gap-5';
+          card.innerHTML = `
+            <img src="${qrUrl}" alt="QR Code ${data.id}" width="140" height="140" class="rounded-xl bg-white p-2 border border-gold/30 shrink-0" />
+            <div class="text-center sm:text-left space-y-1.5 flex-1">
+              <p class="text-[11px] font-bold uppercase tracking-widest text-gold-deep dark:text-gold">E-Ticket AYGD Summit 2027</p>
+              <p class="text-lg font-bold text-charcoal dark:text-ivory">${name}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300">${role} • Lombok, 3–6 Juni 2027</p>
+              <p class="inline-block font-mono text-sm font-bold px-3 py-1 rounded-lg bg-crimson/10 text-crimson dark:bg-gold/15 dark:text-gold">${data.id}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 pt-1">Simpan atau screenshot QR Code ini untuk proses check-in di lokasi acara.</p>
+            </div>
+          `;
+          status.insertAdjacentElement('afterend', card);
+        }
+
+        form.reset();
+      } catch (err) {
+        status.textContent = err instanceof Error ? err.message : 'Terjadi kesalahan jaringan.';
+        status.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  wireForm('delegate-form', 'delegate-status', '/api/v1/registrations/delegate');
+  wireForm('partner-form', 'partner-status', '/api/v1/registrations/partner');
+</script>

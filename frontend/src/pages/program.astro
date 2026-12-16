@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import ScheduleTabs from '../components/ScheduleTabs.astro';
+import Footer from '../components/Footer.astro';
+import { COMMISSIONS } from '../data/eventData';
+---
+
+<BaseLayout title="Jadwal & Komisi — AYGD Summit 2027">
+  <Navbar />
+
+  <main>
+    <ScheduleTabs />
+
+    <section id="komisi" class="bg-white/60 py-16 dark:bg-white/[0.02] sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mb-10 max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Sidang Komisi</span>
+          <h2 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">5 Komisi Tematik</h2>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {COMMISSIONS.map((c) => (
+            <article class="flex flex-col justify-between rounded-2xl border border-ink/10 bg-white p-6 shadow-sm dark:border-cream/10 dark:bg-white/5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-gold">{c.code}</span>
+                <h3 class="mt-2 font-serif text-xl font-bold leading-snug">{c.title}</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-ink/75 dark:text-cream/75">{c.focus}</p>
+              </div>
+              <div class="mt-4 flex flex-wrap gap-2 border-t border-ink/10 pt-3 dark:border-cream/10">
+                {c.sdgs.map((sdg) => (
+                  <span class="rounded-md bg-crimson/10 px-2.5 py-0.5 text-xs font-semibold text-crimson dark:bg-gold/15 dark:text-gold">
+                    {sdg}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

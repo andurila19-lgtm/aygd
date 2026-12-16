@@ -1,0 +1,93 @@
+---
+---
+
+<header class="sticky top-0 z-50 border-b border-crimson/15 bg-cream/95 backdrop-blur-md dark:border-gold/15 dark:bg-[#120d0c]/95">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <a href="/" class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg">
+      <img src="/images/logo-aygd.svg" alt="AYGD Summit 2027" width="40" height="40" class="h-10 w-10 rounded-lg" />
+      <div class="leading-tight">
+        <span class="block font-serif text-base font-bold tracking-tight text-crimson dark:text-gold sm:text-lg">
+          AYGD Summit 2027
+        </span>
+        <span class="block text-[11px] font-medium uppercase tracking-wider text-ink/65 dark:text-cream/65">
+          Lombok · 3–6 Juni 2027
+        </span>
+      </div>
+    </a>
+
+    <nav aria-label="Navigasi Utama" class="hidden items-center gap-6 text-sm font-medium md:flex">
+      <a href="/" class="hover:text-crimson dark:hover:text-gold transition-colors">Beranda</a>
+      <a href="/tentang" class="hover:text-crimson dark:hover:text-gold transition-colors">Tentang</a>
+      <a href="/program" class="hover:text-crimson dark:hover:text-gold transition-colors">Jadwal &amp; Komisi</a>
+      <a href="/daftar" class="hover:text-crimson dark:hover:text-gold transition-colors">Pendaftaran</a>
+      <a href="/#faq" class="hover:text-crimson dark:hover:text-gold transition-colors">FAQ</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Ubah tema gelap atau terang"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-white/70 text-ink hover:border-crimson dark:border-cream/15 dark:bg-white/5 dark:text-cream dark:hover:border-gold transition-colors"
+      >
+        <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+        </svg>
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg>
+      </button>
+
+      <a
+        href="/daftar"
+        class="hidden rounded-lg bg-crimson px-3.5 py-2 text-xs font-semibold text-cream shadow-sm hover:bg-crimson-dark transition-colors sm:inline-block sm:text-sm"
+      >
+        Daftar Delegasi
+      </a>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 md:hidden dark:border-cream/15"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label="Navigasi Mobile"
+    class="hidden border-t border-ink/10 bg-cream px-4 py-3 md:hidden dark:border-cream/10 dark:bg-[#120d0c]"
+  >
+    <div class="flex flex-col space-y-2 text-sm font-medium">
+      <a href="/" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Beranda</a>
+      <a href="/tentang" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Tentang Summit</a>
+      <a href="/program" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Jadwal &amp; Komisi</a>
+      <a href="/daftar" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Pendaftaran &amp; Mitra</a>
+      <a href="/#faq" class="rounded-lg px-3 py-2 hover:bg-crimson/10">FAQ</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('theme-toggle');
+  btn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('aygd-theme', isDark ? 'dark' : 'light');
+  });
+
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  menuBtn?.addEventListener('click', () => {
+    const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute('aria-expanded', String(!expanded));
+    mobileMenu?.classList.toggle('hidden', expanded);
+  });
+</script>

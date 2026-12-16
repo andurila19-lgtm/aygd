@@ -1,0 +1,117 @@
+---
+import { EVENT_META, KEY_STATS } from '../data/eventData';
+---
+
+<section class="relative overflow-hidden bg-crimson-dark text-cream">
+  <img
+    src="/images/rinjani-hero.webp"
+    alt="Kaldera Gunung Rinjani, Lombok"
+    width="1600"
+    height="900"
+    fetchpriority="high"
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+  />
+  <div
+    class="absolute inset-0 bg-gradient-to-br from-crimson-dark/90 via-crimson/75 to-[#181211]/90"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:py-28">
+    <div class="max-w-3xl">
+      <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-black/25 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-gold">
+        <span>{EVENT_META.dates}</span>
+        <span aria-hidden="true">·</span>
+        <span>Lombok, Indonesia</span>
+      </div>
+
+      <h1 class="font-serif text-3xl font-bold leading-tight tracking-tight text-cream sm:text-5xl lg:text-6xl">
+        ASEAN Youth Geotourism &amp; Diplomacy Summit 2027
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-cream/90 sm:text-lg">
+        Mempertemukan 200 pemimpin muda dari 11 negara ASEAN di Geopark Rinjani dan Mataram untuk merumuskan
+        <strong class="font-semibold text-gold">Lombok Youth Charter</strong>, aksi konservasi pesisir, dan kolaborasi geowisata berkelanjutan.
+      </p>
+
+      <!-- Countdown Timer -->
+      <div class="mt-8" aria-label="Hitung mundur menuju pembukaan acara">
+        <p class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gold/90">
+          Menuju Pembukaan · 3 Juni 2027, 08.00 WITA (UTC+8)
+        </p>
+        <div
+          id="countdown-root"
+          data-target={EVENT_META.countdownTargetIso}
+          class="grid max-w-md grid-cols-4 gap-2.5 sm:gap-3"
+        >
+          <div class="rounded-xl border border-gold/30 bg-black/35 p-3 text-center backdrop-blur-sm">
+            <span id="cd-days" class="block font-serif text-2xl font-bold text-gold sm:text-3xl">--</span>
+            <span class="text-[11px] uppercase tracking-wider text-cream/75">Hari</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/35 p-3 text-center backdrop-blur-sm">
+            <span id="cd-hours" class="block font-serif text-2xl font-bold text-gold sm:text-3xl">--</span>
+            <span class="text-[11px] uppercase tracking-wider text-cream/75">Jam</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/35 p-3 text-center backdrop-blur-sm">
+            <span id="cd-mins" class="block font-serif text-2xl font-bold text-gold sm:text-3xl">--</span>
+            <span class="text-[11px] uppercase tracking-wider text-cream/75">Menit</span>
+          </div>
+          <div class="rounded-xl border border-gold/30 bg-black/35 p-3 text-center backdrop-blur-sm">
+            <span id="cd-secs" class="block font-serif text-2xl font-bold text-gold sm:text-3xl">--</span>
+            <span class="text-[11px] uppercase tracking-wider text-cream/75">Detik</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="#delegasi"
+          class="rounded-xl bg-gold px-6 py-3 text-sm font-bold text-ink shadow-lg hover:bg-gold/90 transition-colors"
+        >
+          Daftar Sebagai Delegasi
+        </a>
+        <a
+          href="#mitra"
+          class="rounded-xl border border-cream/35 bg-white/10 px-6 py-3 text-sm font-semibold text-cream backdrop-blur-sm hover:bg-white/20 transition-colors"
+        >
+          Ajukan Kemitraan
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12 grid grid-cols-2 gap-3 border-t border-cream/15 pt-8 sm:grid-cols-4 sm:gap-6">
+      {KEY_STATS.map((stat) => (
+        <div>
+          <div class="font-serif text-2xl font-bold text-gold sm:text-3xl">{stat.value}</div>
+          <div class="text-xs font-medium uppercase tracking-wider text-cream/80">{stat.label}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('countdown-root');
+  const targetStr = root?.getAttribute('data-target') || '2027-06-03T08:00:00+08:00';
+  const targetMs = new Date(targetStr).getTime();
+
+  const elDays = document.getElementById('cd-days');
+  const elHours = document.getElementById('cd-hours');
+  const elMins = document.getElementById('cd-mins');
+  const elSecs = document.getElementById('cd-secs');
+
+  function updateCountdown() {
+    const diff = Math.max(0, targetMs - Date.now());
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    if (elDays) elDays.textContent = String(days).padStart(2, '0');
+    if (elHours) elHours.textContent = String(hours).padStart(2, '0');
+    if (elMins) elMins.textContent = String(mins).padStart(2, '0');
+    if (elSecs) elSecs.textContent = String(secs).padStart(2, '0');
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
