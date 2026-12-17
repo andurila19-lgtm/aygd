@@ -1,0 +1,9 @@
+name = "aygd-frontend"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
+
+[vars]
+PUBLIC_API_URL = "https://api.testbyreaksy.my.id"
