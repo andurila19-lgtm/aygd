@@ -1,10 +1,22 @@
 ﻿---
-const apiBase = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
+const apiBase = import.meta.env.PUBLIC_API_URL || 'https://api.testbyreaksy.my.id';
 ---
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script is:inline>
+  (function () {
+    var h = window.location.hostname;
+    var token = localStorage.getItem('aygd_token');
+    var role = localStorage.getItem('aygd_role');
+    if (h.indexOf('app.') === 0) {
+      window.location.replace(token && (role === 'admin' || role === 'panelist') ? '/admin' : '/login');
+    } else if (h.indexOf('scan.') === 0) {
+      window.location.replace(token && (role === 'scanner' || role === 'admin') ? '/scanner' : '/login');
+    }
+  })();
+</script>
 <title>ASEAN Youth Geotourism &amp; Diplomacy Summit 2027 · Lombok</title>
 <meta name="claude:search" content="Prototype website event ASEAN Youth Geotourism and Diplomacy Summit (AYGD Summit) 3–6 Juni 2027 di Mataram, Lombok. Memuat countdown, program empat hari, lima komisi tematik, Lombok Youth Charter, seleksi delegasi, paket sponsor, dan FAQ. Bertema merah dan emas dengan motif batik awan dan tenun songket serta foto kaldera Rinjani.">
 <meta property="og:title" content="ASEAN Youth Geotourism &amp; Diplomacy Summit 2027"><meta property="og:description" content="3–6 Juni 2027, Mataram, Lombok. 200 pemuda dari 11 negara ASEAN."><meta name="description" content="Summit pemuda ASEAN untuk diplomasi, geowisata berkelanjutan, dan aksi lingkungan di Lombok, 3–6 Juni 2027."><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
