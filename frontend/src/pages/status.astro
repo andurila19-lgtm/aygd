@@ -87,15 +87,51 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
           <dd id="res-checkin" class="font-semibold"></dd>
         </div>
       </dl>
+
+      <!-- Tiket QR & Cetak -->
+      <div class="mt-6 flex flex-col items-center justify-between gap-6 rounded-xl border border-crimson/15 bg-cream/40 p-5 dark:border-gold/15 dark:bg-white/[0.03] sm:flex-row">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-gold">E-Ticket &amp; QR Check-In</p>
+          <p class="mt-1 text-xs leading-relaxed text-ink/75 dark:text-cream/75">
+            Tunjukkan QR Code ini kepada panitia saat registrasi ulang di Prime Park Hotel Mataram (3 Juni 2027).
+          </p>
+          <button
+            id="print-ticket-btn"
+            type="button"
+            class="mt-3 rounded-lg border border-crimson/30 px-3.5 py-1.5 text-xs font-bold text-crimson hover:bg-crimson hover:text-cream transition-colors dark:border-gold/30 dark:text-gold dark:hover:bg-gold dark:hover:text-ink"
+          >
+            Cetak / Simpan PDF Tiket
+          </button>
+        </div>
+        <div class="shrink-0 rounded-xl bg-white p-3 shadow-sm">
+          <canvas id="qr-canvas" width="140" height="140" aria-label="QR Code Tiket Peserta"></canvas>
+        </div>
+      </div>
+
+      <!-- Jadwal Pribadi -->
+      <div class="mt-6 border-t border-ink/10 pt-5 dark:border-cream/10">
+        <h3 class="font-serif text-lg font-bold">Jadwal Pribadi Delegasi (3–6 Juni 2027 · WITA)</h3>
+        <ul class="mt-3 space-y-2 text-xs leading-relaxed text-ink/80 dark:text-cream/80">
+          <li><strong>Hari 0 (3 Jun, 14.00):</strong> Kedatangan Bandara LOP, penjemputan, &amp; Check-In Prime Park Hotel Mataram.</li>
+          <li><strong>Hari 1 (4 Jun, 08.30):</strong> Pembukaan Resmi, Keynote Geowisata &amp; Diplomasi Pemuda ASEAN.</li>
+          <li><strong>Hari 2 (5 Jun, 09.00):</strong> Sidang Komisi (<span id="res-schedule-comm" class="font-semibold">Komisi Terpilih</span>) di Universitas Mataram &amp; Penyusunan Lombok Youth Charter.</li>
+          <li><strong>Hari 3 (6 Jun, 07.30):</strong> Aksi Lapangan Mangrove Pesisir, Deklarasi Charter, &amp; Malam Budaya.</li>
+        </ul>
+      </div>
     </div>
   </main>
   <Footer />
 </BaseLayout>
 
 <script>
+  import QRCode from 'qrcode';
+
   const form = document.getElementById('status-form') as HTMLFormElement | null;
   const msg = document.getElementById('status-msg');
   const resultBox = document.getElementById('status-result');
+  const printBtn = document.getElementById('print-ticket-btn');
+
+  printBtn?.addEventListener('click', () => window.print());
 
   const statusLabels: Record<string, { label: string; cls: string }> = {
     pending: { label: 'Menunggu Review', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' },
@@ -131,7 +167,13 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
       (document.getElementById('res-id') as HTMLElement).textContent = rec.id;
       (document.getElementById('res-track') as HTMLElement).textContent = rec.funding_track || rec.institution_or_tier || rec.type;
       (document.getElementById('res-commission') as HTMLElement).textContent = rec.commission || '-';
+      (document.getElementById('res-schedule-comm') as HTMLElement).textContent = rec.commission || 'Komisi Terpilih';
       (document.getElementById('res-checkin') as HTMLElement).textContent = rec.checked_in ? `Sudah Check-In (${rec.checked_in_at})` : 'Belum Check-In';
+
+      const qrCanvas = document.getElementById('qr-canvas') as HTMLCanvasElement | null;
+      if (qrCanvas) {
+        await QRCode.toCanvas(qrCanvas, rec.id, { width: 140, margin: 1 });
+      }
 
       const st = statusLabels[rec.selection_status || 'pending'] || statusLabels.pending;
       const badge = document.getElementById('res-badge') as HTMLElement;
