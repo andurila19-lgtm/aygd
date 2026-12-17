@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+const geosites = [
+  {
+    name: 'Danau Segara Anak',
+    zone: 'Kaldera Rinjani',
+    desc: 'Danau kawah vulkanik di ketinggian 2.008 mdpl yang menjadi ikon geologi UNESCO Global Geopark Rinjani-Lombok.',
+  },
+  {
+    name: 'Lembah Sembalun',
+    zone: 'Lombok Timur',
+    desc: 'Lembah subur di kaki Gunung Rinjani dengan warisan pertanian tradisional, rumah adat Beleq, dan lanskap pegunungan.',
+  },
+  {
+    name: 'Desa Adat Sasak (Sade & Ende)',
+    zone: 'Lombok Tengah',
+    desc: 'Permukiman tradisional Suku Sasak yang menjaga arsitektur bale tani, tenun songket, dan kearifan lokal.',
+  },
+  {
+    name: 'Pantai Tangsi (Pink Beach)',
+    zone: 'Lombok Timur',
+    desc: 'Pantai berpasir merah muda hasil percampuran pasir putih dan serpihan karang merah, contoh ekosistem pesisir unik.',
+  },
+  {
+    name: 'Kawasan Gili (Trawangan, Meno, Air)',
+    zone: 'Lombok Utara',
+    desc: 'Gugusan tiga pulau kecil dengan konservasi terumbu karang, zona bebas kendaraan bermotor, dan wisata bahari berkelanjutan.',
+  },
+  {
+    name: 'Air Terjun Sendang Gile & Tiu Kelep',
+    zone: 'Senaru, Lombok Utara',
+    desc: 'Sistem hidrologi alami lereng utara Rinjani yang menopang irigasi masyarakat adat dan ekowisata hutan.',
+  },
+  {
+    name: 'Bukit Merese & Tanjung Aan',
+    zone: 'Kuta Mandalika',
+    desc: 'Formasi batuan karst pesisir selatan yang menghadap Samudra Hindia dengan panorama geologi pesisir.',
+  },
+  {
+    name: 'Kawasan Restorasi Mangrove Pesisir',
+    zone: 'Lombok Barat / Sekotong',
+    desc: 'Lokasi aksi lapangan penanaman bibit mangrove bersama delegasi ASEAN dan komunitas pesisir.',
+  },
+];
+
+const venues = [
+  {
+    name: 'Prime Park Hotel Mataram',
+    role: 'Venue Utama Pembukaan, Pleno & Akomodasi Delegasi',
+    address: 'Jl. Udayana No. 16, Monjok Barat, Kec. Selaparang, Kota Mataram, NTB 83122',
+    coords: '-8.5736, 116.1038',
+    mapUrl: 'https://maps.google.com/?q=-8.5736,116.1038',
+  },
+  {
+    name: 'Universitas Mataram (UNRAM)',
+    role: 'Sidang Lima Komisi Tematik & Forum Akademik',
+    address: 'Jl. Majapahit No. 62, Gomong, Kec. Selaparang, Kota Mataram, NTB 83115',
+    coords: '-8.5872, 116.0919',
+    mapUrl: 'https://maps.google.com/?q=-8.5872,116.0919',
+  },
+  {
+    name: 'Lokasi Aksi Lapangan Mangrove',
+    role: 'Hari 3 — Penanaman Mangrove & Edukasi Konservasi Pesisir',
+    address: 'Kawasan Pesisir Lombok Barat (koordinat detail dibagikan kepada delegasi terkonfirmasi)',
+    coords: '-8.7285, 116.0712',
+    mapUrl: 'https://maps.google.com/?q=-8.7285,116.0712',
+  },
+];
+---
+
+<BaseLayout
+  title="Lombok, Geopark Rinjani & Informasi Praktis — AYGD Summit 2027"
+  description="Panduan Geopark Rinjani-Lombok, lokasi venue, transportasi Bandara Lombok, akomodasi, visa ASEAN, cuaca Juni, dan aksi mangrove."
+>
+  <Navbar />
+  <main class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <div class="max-w-3xl">
+      <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">
+        Lombok, Geopark &amp; Panduan Delegasi
+      </span>
+      <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-5xl">
+        UNESCO Global Geopark Rinjani-Lombok
+      </h1>
+      <p class="mt-4 text-sm leading-relaxed text-ink/80 dark:text-cream/80 sm:text-base">
+        Ditetapkan sebagai UNESCO Global Geopark sejak 2018, Geopark Rinjani-Lombok memadukan keajaiban vulkanik Gunung Rinjani,
+        ekosistem pesisir dan terumbu karang, serta kekayaan budaya Suku Sasak. AYGD Summit 2027 menjadikan Lombok sebagai
+        laboratorium hidup diplomasi geowisata berkelanjutan bagi pemuda 11 negara ASEAN.
+      </p>
+    </div>
+
+    <!-- 8 Geosite Cards -->
+    <section class="mt-12">
+      <h2 class="font-serif text-2xl font-bold">8 Lanskap &amp; Geosite Utama</h2>
+      <p class="mt-1 text-sm text-ink/70 dark:text-cream/70">
+        Rangkaian geosite representatif yang menjadi rujukan studi kasus komisi dan kunjungan lapangan.
+      </p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {geosites.map((site) => (
+          <article class="rounded-2xl border border-ink/10 bg-white p-5 shadow-sm dark:border-cream/10 dark:bg-white/5">
+            <span class="inline-block rounded-md bg-crimson/10 px-2 py-0.5 text-[11px] font-bold text-crimson dark:bg-gold/15 dark:text-gold">
+              {site.zone}
+            </span>
+            <h3 class="mt-2.5 font-serif text-lg font-bold">{site.name}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-ink/75 dark:text-cream/75">{site.desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Lokasi & Peta -->
+    <section class="mt-14">
+      <h2 class="font-serif text-2xl font-bold">Lokasi Acara &amp; Koordinat</h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {venues.map((v) => (
+          <div class="rounded-2xl border border-crimson/15 bg-white p-6 dark:border-gold/15 dark:bg-[#1a1312]">
+            <p class="text-xs font-bold uppercase tracking-wider text-crimson dark:text-gold">{v.role}</p>
+            <h3 class="mt-2 font-serif text-xl font-bold">{v.name}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-ink/75 dark:text-cream/75">{v.address}</p>
+            <p class="mt-2 font-mono text-[11px] text-ink/55 dark:text-cream/55">Koordinat: {v.coords}</p>
+            <a
+              href={v.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-4 inline-flex items-center text-xs font-bold text-crimson hover:underline dark:text-gold"
+            >
+              Buka di Google Maps &rarr;
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Informasi Praktis -->
+    <section class="mt-14 grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h3 class="font-serif text-xl font-bold text-crimson dark:text-gold">Transportasi &amp; Kedatangan</h3>
+        <ul class="mt-3 space-y-2 text-sm text-ink/80 dark:text-cream/80">
+          <li><strong>Bandara:</strong> Bandara Internasional Zainuddin Abdul Madjid (LOP), ±45 menit menuju Kota Mataram.</li>
+          <li><strong>Penjemputan:</strong> Panitia menyediakan shuttle penjemputan resmi bagi delegasi pada Hari 0 (3 Juni 2027).</li>
+          <li><strong>Antar-Venue:</strong> Bus panitia disediakan untuk mobilitas antara Prime Park Hotel, UNRAM, dan lokasi aksi mangrove.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h3 class="font-serif text-xl font-bold text-crimson dark:text-gold">Akomodasi &amp; Konsumsi Halal</h3>
+        <ul class="mt-3 space-y-2 text-sm text-ink/80 dark:text-cream/80">
+          <li><strong>Hotel Delegasi:</strong> Prime Park Hotel Mataram (kamar twin-sharing untuk delegasi berpendanaan penuh/sebagian).</li>
+          <li><strong>Konsumsi:</strong> Seluruh hidangan bersertifikat halal dengan opsi vegetarian dan penyesuaian alergi makanan.</li>
+          <li><strong>Zona Waktu:</strong> Waktu Indonesia Tengah (WITA / UTC+8).</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h3 class="font-serif text-xl font-bold text-crimson dark:text-gold">Visa &amp; Imigrasi ASEAN</h3>
+        <ul class="mt-3 space-y-2 text-sm text-ink/80 dark:text-cream/80">
+          <li><strong>Bebas Visa Kunjungan:</strong> Pemegang paspor negara anggota ASEAN umumnya mendapatkan fasilitas bebas visa kunjungan hingga 30 hari sesuai regulasi Imigrasi RI.</li>
+          <li><strong>Paspor:</strong> Wajib berlaku minimal 6 bulan sejak tanggal kedatangan (3 Juni 2027).</li>
+          <li><strong>Surat Undangan:</strong> Panitia menerbitkan Letter of Invitation (LoI) resmi bagi delegasi terkonfirmasi.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h3 class="font-serif text-xl font-bold text-crimson dark:text-gold">Kesehatan, Cuaca &amp; Aksi Mangrove</h3>
+        <ul class="mt-3 space-y-2 text-sm text-ink/80 dark:text-cream/80">
+          <li><strong>Cuaca Juni:</strong> Musim kemarau cerah (24–31°C). Disarankan membawa pakaian lapangan menyerap keringat, topi, dan tabir surya.</li>
+          <li><strong>Keselamatan:</strong> Tim medis siaga di seluruh venue dan selama aksi penanaman bibit mangrove pesisir.</li>
+          <li><strong>Asuransi:</strong> Delegasi internasional wajib memiliki asuransi perjalanan aktif selama kegiatan.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

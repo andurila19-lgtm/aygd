@@ -25,15 +25,18 @@ type Storage interface {
 	SavePartner(p model.PartnerRegistration) error
 	ListRegistrations() ([]model.RegistrationRecord, error)
 	CheckIn(id string) (*model.RegistrationRecord, error)
+	UpdateSelectionStatus(id, status string) (*model.RegistrationRecord, error)
+	GetRegistrationByIDAndEmail(id, email string) (*model.RegistrationRecord, error)
 }
 
 // CSVStorage persists registrations to a local CSV file and optionally forwards to a webhook.
 type CSVStorage struct {
-	mu          sync.Mutex
-	filePath    string
-	checkinPath string
-	webhookURL  string
-	httpClient  *http.Client
+	mu           sync.Mutex
+	filePath     string
+	checkinPath  string
+	statusesPath string
+	webhookURL   string
+	httpClient   *http.Client
 }
 
 func NewCSVStorage(filePath, webhookURL string) (*CSVStorage, error) {
@@ -42,10 +45,11 @@ func NewCSVStorage(filePath, webhookURL string) (*CSVStorage, error) {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 	return &CSVStorage{
-		filePath:    filePath,
-		checkinPath: filepath.Join(dir, "checkins.json"),
-		webhookURL:  webhookURL,
-		httpClient:  &http.Client{Timeout: 5 * time.Second},
+		filePath:     filePath,
+		checkinPath:  filepath.Join(dir, "checkins.json"),
+		statusesPath: filepath.Join(dir, "statuses.json"),
+		webhookURL:   webhookURL,
+		httpClient:   &http.Client{Timeout: 5 * time.Second},
 	}, nil
 }
 
@@ -54,6 +58,7 @@ func (s *CSVStorage) SaveDelegate(d model.DelegateRegistration) error {
 		"delegate", d.ID, d.CreatedAt.Format(time.RFC3339),
 		d.FullName, d.Email, d.WhatsApp, d.Country,
 		d.Institution, d.FundingTrack, d.Commission, d.DocumentURL,
+		d.DateOfBirth, d.MotivationEssay, d.ProjectIdea, d.ReferenceContact,
 	}
 	if err := s.appendRow(row); err != nil {
 		return err
@@ -175,6 +180,10 @@ func (s *CSVStorage) readAllLocked() ([]model.RegistrationRecord, error) {
 	if err != nil {
 		return nil, err
 	}
+	statuses, err := s.readStatusesLocked()
+	if err != nil {
+		return nil, err
+	}
 
 	r := csv.NewReader(f)
 	var out []model.RegistrationRecord
@@ -204,6 +213,23 @@ func (s *CSVStorage) readAllLocked() ([]model.RegistrationRecord, error) {
 		}
 		if len(row) > 10 {
 			rec.DocumentURL = row[10]
+		}
+		if len(row) > 11 {
+			rec.DateOfBirth = row[11]
+		}
+		if len(row) > 12 {
+			rec.MotivationEssay = row[12]
+		}
+		if len(row) > 13 {
+			rec.ProjectIdea = row[13]
+		}
+		if len(row) > 14 {
+			rec.ReferenceContact = row[14]
+		}
+		if st, ok := statuses[rec.ID]; ok && st != "" {
+			rec.SelectionStatus = st
+		} else {
+			rec.SelectionStatus = "pending"
 		}
 		if ts, ok := checkins[rec.ID]; ok {
 			rec.CheckedIn = true
@@ -238,4 +264,87 @@ func (s *CSVStorage) writeCheckinsLocked(m map[string]string) error {
 		return err
 	}
 	return os.WriteFile(s.checkinPath, data, 0o644)
+}
+
+func (s *CSVStorage) readStatusesLocked() (map[string]string, error) {
+	data, err := os.ReadFile(s.statusesPath)
+	if errors.Is(err, os.ErrNotExist) {
+		return map[string]string{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]string
+	if err := json.Unmarshal(data, &m); err != nil {
+		return map[string]string{}, nil
+	}
+	if m == nil {
+		m = map[string]string{}
+	}
+	return m, nil
+}
+
+func (s *CSVStorage) writeStatusesLocked(m map[string]string) error {
+	data, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(s.statusesPath, data, 0o644)
+}
+
+func (s *CSVStorage) UpdateSelectionStatus(id, status string) (*model.RegistrationRecord, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	targetID := strings.ToUpper(strings.TrimSpace(id))
+	if targetID == "" {
+		return nil, ErrNotFound
+	}
+
+	records, err := s.readAllLocked()
+	if err != nil {
+		return nil, err
+	}
+
+	statuses, err := s.readStatusesLocked()
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range records {
+		if strings.ToUpper(records[i].ID) == targetID {
+			statuses[records[i].ID] = status
+			if err := s.writeStatusesLocked(statuses); err != nil {
+				return nil, err
+			}
+			records[i].SelectionStatus = status
+			rec := records[i]
+			return &rec, nil
+		}
+	}
+	return nil, ErrNotFound
+}
+
+func (s *CSVStorage) GetRegistrationByIDAndEmail(id, email string) (*model.RegistrationRecord, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	targetID := strings.ToUpper(strings.TrimSpace(id))
+	targetEmail := strings.ToLower(strings.TrimSpace(email))
+	if targetID == "" || targetEmail == "" {
+		return nil, ErrNotFound
+	}
+
+	records, err := s.readAllLocked()
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range records {
+		if strings.ToUpper(records[i].ID) == targetID && strings.ToLower(strings.TrimSpace(records[i].Email)) == targetEmail {
+			rec := records[i]
+			return &rec, nil
+		}
+	}
+	return nil, ErrNotFound
 }

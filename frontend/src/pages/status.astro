@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
+---
+
+<BaseLayout
+  title="Dasbor Status Peserta — AYGD Summit 2027"
+  description="Periksa status pendaftaran, hasil seleksi, dan status check-in delegasi atau mitra AYGD Summit 2027."
+>
+  <Navbar />
+  <main class="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+    <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Dasbor Peserta</span>
+    <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+      Cek Status Pendaftaran
+    </h1>
+    <p class="mt-3 text-sm text-ink/75 dark:text-cream/75">
+      Masukkan ID Registrasi (misalnya <code class="rounded bg-ink/10 px-1.5 py-0.5 text-xs dark:bg-white/10">DEL-XXXX</code>) dan email yang Anda gunakan saat mendaftar.
+    </p>
+
+    <form
+      id="status-form"
+      data-api-base={apiBaseUrl}
+      class="mt-8 rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312]"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="st-id" class="block text-xs font-semibold uppercase tracking-wider">ID Registrasi *</label>
+          <input
+            id="st-id"
+            name="id"
+            type="text"
+            required
+            placeholder="DEL-A1B2C3D4"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="st-email" class="block text-xs font-semibold uppercase tracking-wider">Email Terdaftar *</label>
+          <input
+            id="st-email"
+            name="email"
+            type="email"
+            required
+            placeholder="nama@email.com"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          class="rounded-xl bg-crimson px-6 py-2.5 text-sm font-bold text-cream hover:bg-crimson-dark transition-colors"
+        >
+          Periksa Status
+        </button>
+        <p id="status-msg" class="text-sm font-medium"></p>
+      </div>
+    </form>
+
+    <div id="status-result" class="mt-6 hidden rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4 dark:border-cream/10">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-ink/55 dark:text-cream/55">Nama Pendaftar</p>
+          <h2 id="res-name" class="font-serif text-2xl font-bold"></h2>
+        </div>
+        <span id="res-badge" class="rounded-full px-3 py-1 text-xs font-bold uppercase"></span>
+      </div>
+      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-ink/60 dark:text-cream/60">ID Registrasi</dt>
+          <dd id="res-id" class="font-mono font-semibold"></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink/60 dark:text-cream/60">Kategori / Jalur</dt>
+          <dd id="res-track" class="font-semibold"></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink/60 dark:text-cream/60">Komisi Pilihan</dt>
+          <dd id="res-commission" class="font-semibold"></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-ink/60 dark:text-cream/60">Status Check-In Venue</dt>
+          <dd id="res-checkin" class="font-semibold"></dd>
+        </div>
+      </dl>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('status-form') as HTMLFormElement | null;
+  const msg = document.getElementById('status-msg');
+  const resultBox = document.getElementById('status-result');
+
+  const statusLabels: Record<string, { label: string; cls: string }> = {
+    pending: { label: 'Menunggu Review', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' },
+    reviewed: { label: 'Sedang Ditinjau', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200' },
+    accepted: { label: 'Lolos Seleksi', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' },
+    waitlisted: { label: 'Daftar Tunggu', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200' },
+    rejected: { label: 'Belum Lolos', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200' },
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!msg || !resultBox) return;
+    msg.textContent = 'Memeriksa data...';
+    resultBox.classList.add('hidden');
+
+    const apiBase = form.dataset.apiBase || 'http://localhost:8080';
+    const data = new FormData(form);
+    const id = String(data.get('id') || '').trim();
+    const email = String(data.get('email') || '').trim();
+
+    try {
+      const res = await fetch(`${apiBase}/api/v1/registrations/status?id=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`);
+      const json = await res.json();
+      if (!res.ok) {
+        msg.textContent = json.error || 'Data tidak ditemukan.';
+        msg.className = 'text-sm font-medium text-crimson dark:text-gold';
+        return;
+      }
+
+      const rec = json.data;
+      msg.textContent = '';
+      (document.getElementById('res-name') as HTMLElement).textContent = rec.name;
+      (document.getElementById('res-id') as HTMLElement).textContent = rec.id;
+      (document.getElementById('res-track') as HTMLElement).textContent = rec.funding_track || rec.institution_or_tier || rec.type;
+      (document.getElementById('res-commission') as HTMLElement).textContent = rec.commission || '-';
+      (document.getElementById('res-checkin') as HTMLElement).textContent = rec.checked_in ? `Sudah Check-In (${rec.checked_in_at})` : 'Belum Check-In';
+
+      const st = statusLabels[rec.selection_status || 'pending'] || statusLabels.pending;
+      const badge = document.getElementById('res-badge') as HTMLElement;
+      badge.textContent = st.label;
+      badge.className = `rounded-full px-3 py-1 text-xs font-bold uppercase ${st.cls}`;
+
+      resultBox.classList.remove('hidden');
+    } catch {
+      msg.textContent = 'Gagal terhubung ke server.';
+      msg.className = 'text-sm font-medium text-crimson dark:text-gold';
+    }
+  });
+</script>

@@ -48,6 +48,31 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://aygdsummit.org').toSt
       rel="stylesheet"
     />
 
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "ASEAN Youth Geotourism & Diplomacy Summit (AYGD Summit) 2027",
+      "startDate": "2027-06-03T14:00:00+08:00",
+      "endDate": "2027-06-06T17:00:00+08:00",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": {
+        "@type": "Place",
+        "name": "Prime Park Hotel Mataram & Universitas Mataram",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Mataram",
+          "addressRegion": "Nusa Tenggara Barat",
+          "addressCountry": "ID"
+        }
+      },
+      "organizer": {
+        "@type": "Organization",
+        "name": "Pengurus Pusat KAMMI",
+        "url": "https://aygdsummit.org"
+      }
+    })} />
+
     <script is:inline>
       (function () {
         const stored = localStorage.getItem('aygd-theme');
@@ -55,6 +80,9 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://aygdsummit.org').toSt
         if (stored === 'dark' || (!stored && prefersDark)) {
           document.documentElement.classList.add('dark');
         }
+        const lang = localStorage.getItem('aygd-lang') || 'id';
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.lang = lang;
       })();
     </script>
   </head>

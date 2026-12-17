@@ -44,10 +44,12 @@ func main() {
 	mux.HandleFunc("GET /api/v1/health", regHandler.Health)
 	mux.HandleFunc("POST /api/v1/registrations/delegate", regHandler.RegisterDelegate)
 	mux.HandleFunc("POST /api/v1/registrations/partner", regHandler.RegisterPartner)
+	mux.HandleFunc("GET /api/v1/registrations/status", regHandler.GetRegistrationStatus)
 	mux.HandleFunc("GET /api/v1/cms/content", cmsHandler.GetContent)
 	mux.HandleFunc("PUT /api/v1/cms/content", cmsHandler.UpdateContent)
 	mux.HandleFunc("GET /api/v1/admin/registrations", regHandler.ListRegistrations)
 	mux.HandleFunc("POST /api/v1/admin/checkin", regHandler.CheckIn)
+	mux.HandleFunc("POST /api/v1/admin/status", regHandler.UpdateSelectionStatus)
 
 	wrapped := middleware.CORS(allowedOrigins, middleware.RateLimit(30, time.Minute, mux))
 

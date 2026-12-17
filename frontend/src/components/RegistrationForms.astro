@@ -145,6 +145,64 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
             class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
           />
         </div>
+        <div>
+          <label for="del-dob" class="block text-xs font-semibold uppercase tracking-wider">Tanggal Lahir *</label>
+          <input
+            id="del-dob"
+            name="date_of_birth"
+            type="date"
+            required
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-ref" class="block text-xs font-semibold uppercase tracking-wider">Kontak Referensi / Dosen / Organisasi</label>
+          <input
+            id="del-ref"
+            name="reference_contact"
+            type="text"
+            placeholder="Nama, Jabatan, Email/WA"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="del-motivation" class="block text-xs font-semibold uppercase tracking-wider">Esai Motivasi Singkat (150–300 kata) *</label>
+          <textarea
+            id="del-motivation"
+            name="motivation_essay"
+            rows="3"
+            required
+            placeholder="Ceritakan motivasi Anda mengikuti AYGD Summit 2027 dan kontribusi yang ingin dibawa..."
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          ></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="del-project" class="block text-xs font-semibold uppercase tracking-wider">Gagasan Proyek Lintas Negara *</label>
+          <textarea
+            id="del-project"
+            name="project_idea"
+            rows="3"
+            required
+            placeholder="Ringkasan ide proyek geowisata, konservasi mangrove, atau diplomasi pemuda ASEAN..."
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          ></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/80 dark:text-cream/80">
+            <input
+              id="del-consent"
+              name="consent_accepted"
+              type="checkbox"
+              required
+              class="mt-0.5 h-4 w-4 rounded border-ink/30 text-crimson focus:ring-crimson"
+            />
+            <span>
+              Saya menyetujui <a href="/legal#privasi" class="underline hover:text-crimson dark:hover:text-gold">Kebijakan Privasi</a>,
+              <a href="/legal#syarat" class="underline hover:text-crimson dark:hover:text-gold">Syarat &amp; Ketentuan</a>, serta
+              <a href="/legal#kode-etik" class="underline hover:text-crimson dark:hover:text-gold">Kode Etik Peserta</a> AYGD Summit 2027.
+            </span>
+          </label>
+        </div>
       </div>
 
       <div class="mt-6 flex flex-wrap items-center gap-4">

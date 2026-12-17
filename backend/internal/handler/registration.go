@@ -239,6 +239,68 @@ func (h *RegistrationHandler) CheckIn(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *RegistrationHandler) GetRegistrationStatus(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	email := strings.TrimSpace(r.URL.Query().Get("email"))
+	if id == "" || email == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "ID registrasi dan email wajib diisi."})
+		return
+	}
+
+	rec, err := h.storage.GetRegistrationByIDAndEmail(id, email)
+	if errors.Is(err, service.ErrNotFound) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Data pendaftaran tidak ditemukan. Periksa kembali ID dan email Anda."})
+		return
+	}
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Gagal memeriksa status pendaftaran."})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"data": rec,
+	})
+}
+
+func (h *RegistrationHandler) UpdateSelectionStatus(w http.ResponseWriter, r *http.Request) {
+	if !h.isAuthorized(r) {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Token admin tidak valid."})
+		return
+	}
+
+	var payload struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&payload); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Payload JSON tidak valid."})
+		return
+	}
+
+	status := strings.ToLower(strings.TrimSpace(payload.Status))
+	switch status {
+	case "pending", "reviewed", "accepted", "waitlisted", "rejected":
+	default:
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Status seleksi tidak valid."})
+		return
+	}
+
+	rec, err := h.storage.UpdateSelectionStatus(payload.ID, status)
+	if errors.Is(err, service.ErrNotFound) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "ID pendaftaran tidak ditemukan."})
+		return
+	}
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Gagal memperbarui status seleksi."})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"message": "Status seleksi berhasil diperbarui.",
+		"data":    rec,
+	})
+}
+
 func (h *RegistrationHandler) isAuthorized(r *http.Request) bool {
 	if h.adminToken == "" {
 		return false

@@ -1,4 +1,4 @@
-﻿---
+---
 ---
 
 <header class="sticky top-0 z-50 bg-[#700a12]/95 text-[#fff4ea] backdrop-blur-md border-b border-white/10">
@@ -7,16 +7,27 @@
       <span class="font-extrabold text-[17px] tracking-wide text-[#fff4ea]">AYGD 2027</span>
     </a>
 
-    <nav aria-label="Navigasi Utama" class="hidden items-center gap-5 text-sm font-semibold md:flex">
-      <a href="/" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">Beranda</a>
-      <a href="/tentang" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">Tentang</a>
-      <a href="/program" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">Program</a>
-      <a href="/komisi" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">Komisi</a>
-      <a href="/daftar" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">Daftar</a>
+    <nav aria-label="Navigasi Utama" class="hidden items-center gap-4 text-sm font-semibold md:flex">
+      <a href="/" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Beranda" data-i18n-en="Home">Beranda</a>
+      <a href="/tentang" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Tentang" data-i18n-en="About">Tentang</a>
+      <a href="/program" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Program" data-i18n-en="Program">Program</a>
+      <a href="/komisi" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Komisi" data-i18n-en="Commissions">Komisi</a>
+      <a href="/lombok" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Lombok & Info" data-i18n-en="Lombok & Info">Lombok &amp; Info</a>
+      <a href="/mitra" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Mitra" data-i18n-en="Partners">Mitra</a>
+      <a href="/daftar" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Daftar" data-i18n-en="Register">Daftar</a>
+      <a href="/status" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors" data-i18n-id="Status" data-i18n-en="Status">Status</a>
       <a href="/faq" class="opacity-85 hover:opacity-100 hover:text-[#f2b632] transition-colors">FAQ</a>
     </nav>
 
     <div class="flex items-center gap-2">
+      <button
+        id="lang-toggle"
+        type="button"
+        aria-label="Ganti bahasa Indonesia atau Inggris"
+        class="inline-flex h-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-bold tracking-wider text-[#fff4ea] hover:border-[#f2b632] hover:text-[#f2b632] transition-colors"
+      >
+        <span id="lang-label">ID</span>
+      </button>
       <button
         id="theme-toggle"
         type="button"
@@ -60,10 +71,14 @@
     class="hidden border-t border-ink/10 bg-cream px-4 py-3 md:hidden dark:border-cream/10 dark:bg-[#120d0c]"
   >
     <div class="flex flex-col space-y-2 text-sm font-medium">
-      <a href="/" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Beranda</a>
+      <a href="/" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Beranda / Home</a>
       <a href="/tentang" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Tentang Summit</a>
-      <a href="/program" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Jadwal &amp; Komisi</a>
-      <a href="/daftar" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Pendaftaran &amp; Mitra</a>
+      <a href="/program" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Program &amp; Narasumber</a>
+      <a href="/komisi" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Komisi &amp; Charter</a>
+      <a href="/lombok" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Lombok, Geopark &amp; Info Praktis</a>
+      <a href="/mitra" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Mitra, Sponsor &amp; Media</a>
+      <a href="/daftar" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Pendaftaran Delegasi</a>
+      <a href="/status" class="rounded-lg px-3 py-2 hover:bg-crimson/10">Dasbor Status Peserta</a>
       <a href="/faq" class="rounded-lg px-3 py-2 hover:bg-crimson/10">FAQ</a>
     </div>
   </nav>
@@ -82,6 +97,28 @@
     const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
     menuBtn.setAttribute('aria-expanded', String(!expanded));
     mobileMenu?.classList.toggle('hidden', expanded);
+  });
+
+  function applyLang(lang) {
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.lang = lang;
+    localStorage.setItem('aygd-lang', lang);
+    const label = document.getElementById('lang-label');
+    if (label) label.textContent = lang.toUpperCase();
+    document.querySelectorAll('[data-i18n-id][data-i18n-en]').forEach((el) => {
+      const text = lang === 'en' ? el.getAttribute('data-i18n-en') : el.getAttribute('data-i18n-id');
+      if (text !== null) el.textContent = text;
+    });
+    window.dispatchEvent(new CustomEvent('aygd:lang-change', { detail: { lang } }));
+  }
+
+  const langBtn = document.getElementById('lang-toggle');
+  const initialLang = localStorage.getItem('aygd-lang') || 'id';
+  applyLang(initialLang);
+
+  langBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-lang') || 'id';
+    applyLang(current === 'id' ? 'en' : 'id');
   });
 </script>
 

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Legal, Kebijakan Privasi & Kode Etik — AYGD Summit 2027"
+  description="Kebijakan privasi, syarat dan ketentuan, kode etik peserta, identitas lembaga penyelenggara, dan kebijakan cookie AYGD Summit 2027."
+>
+  <Navbar />
+  <main class="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-16">
+    <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Legal &amp; Tata Kelola</span>
+    <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-5xl">
+      Kebijakan, Etika &amp; Identitas Lembaga
+    </h1>
+
+    <div class="mt-10 space-y-10 text-sm leading-relaxed text-ink/85 dark:text-cream/85">
+      <section id="privasi" class="scroll-mt-20 rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h2 class="font-serif text-2xl font-bold text-crimson dark:text-gold">1. Kebijakan Privasi</h2>
+        <p class="mt-3">
+          Panitia AYGD Summit 2027 mengumpulkan data pribadi pendaftar (nama lengkap, tanggal lahir, email, nomor WhatsApp,
+          kewarganegaraan, institusi, esai, dan tautan dokumen) semata-mata untuk keperluan kurasi delegasi, penerbitan
+          surat undangan (LoI), koordinasi logistik, dan komunikasi resmi acara.
+        </p>
+        <p class="mt-2">
+          Data disimpan secara aman pada sistem panitia, tidak diperjualbelikan kepada pihak ketiga, dan hanya diakses oleh
+          tim kurasi serta sekretariat resmi. Peserta berhak meminta pembaruan atau penghapusan data melalui{' '}
+          <span class="font-semibold">info@aygdsummit.org</span>.
+        </p>
+      </section>
+
+      <section id="syarat" class="scroll-mt-20 rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h2 class="font-serif text-2xl font-bold text-crimson dark:text-gold">2. Syarat &amp; Ketentuan</h2>
+        <ul class="mt-3 list-disc space-y-1.5 pl-5">
+          <li>Pendaftar menjamin seluruh data dan dokumen yang dikirimkan adalah benar dan milik pribadi.</li>
+          <li>Keputusan panel kurasi bersifat final berdasarkan rubrik penilaian resmi.</li>
+          <li>Panitia berhak menyesuaikan jadwal atau lokasi sesi apabila terjadi keadaan kahar dengan pemberitahuan resmi.</li>
+          <li>Delegasi memberikan izin dokumentasi foto/video selama kegiatan untuk publikasi resmi AYGD Summit 2027.</li>
+        </ul>
+      </section>
+
+      <section id="kode-etik" class="scroll-mt-20 rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h2 class="font-serif text-2xl font-bold text-crimson dark:text-gold">3. Kode Etik Peserta</h2>
+        <p class="mt-3">
+          AYGD Summit 2027 menjunjung tinggi prinsip anti-diskriminasi, saling menghormati lintas budaya dan agama di ASEAN,
+          serta perlindungan peserta muda. Segala bentuk pelecehan, ujaran kebencian, atau pelanggaran keamanan akan
+          ditindak tegas oleh komite etik melalui mekanisme pelaporan rahasia di sekretariat.
+        </p>
+      </section>
+
+      <section id="lembaga" class="scroll-mt-20 rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h2 class="font-serif text-2xl font-bold text-crimson dark:text-gold">4. Identitas Lembaga Penyelenggara</h2>
+        <p class="mt-3">
+          <strong>Penyelenggara:</strong> Pengurus Pusat Kesatuan Aksi Mahasiswa Muslim Indonesia (PP KAMMI).<br />
+          <strong>Sekretariat Resmi:</strong> Jakarta &amp; Mataram (Nusa Tenggara Barat), Indonesia.<br />
+          <strong>Email Resmi:</strong> info@aygdsummit.org &middot; partnership@aygdsummit.org
+        </p>
+      </section>
+
+      <section id="cookie" class="scroll-mt-20 rounded-2xl border border-ink/10 bg-white p-6 dark:border-cream/10 dark:bg-white/5">
+        <h2 class="font-serif text-2xl font-bold text-crimson dark:text-gold">5. Kebijakan Cookie</h2>
+        <p class="mt-3">
+          Situs ini hanya menggunakan penyimpanan lokal peramban (<em>localStorage</em>) untuk mengingat preferensi tema
+          (gelap/terang) dan bahasa (ID/EN) Anda, serta analitik kunjungan yang menghormati privasi tanpa pelacakan iklan lintas situs.
+        </p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
