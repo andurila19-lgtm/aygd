@@ -1,7 +1,7 @@
 ---
 import { COMMISSIONS, SELECTION_STEPS, SPONSORSHIP_TIERS } from '../data/eventData';
 
-const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
+const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'https://api.testbyreaksy.my.id';
 ---
 
 <section id="delegasi" class="bg-white/60 py-16 dark:bg-white/[0.02] sm:py-20">
@@ -135,14 +135,36 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
           </select>
         </div>
         <div>
-          <label for="del-cv" class="block text-xs font-semibold uppercase tracking-wider">Tautan Berkas CV &amp; Esai (URL) *</label>
+          <label for="del-password" class="block text-xs font-semibold uppercase tracking-wider">Kata Sandi Portal Delegasi *</label>
           <input
-            id="del-cv"
-            name="document_url"
-            type="url"
+            id="del-password"
+            name="password"
+            type="password"
             required
-            placeholder="https://drive.google.com/..."
+            minlength="6"
+            placeholder="Minimal 6 karakter"
             class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="del-cv-file" class="block text-xs font-semibold uppercase tracking-wider">Unggah CV (PDF/JPG/PNG, maks 5MB) *</label>
+          <input
+            id="del-cv-file"
+            name="cv"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            required
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-crimson/10 file:px-3 file:py-1 file:font-semibold file:text-crimson dark:border-cream/20 dark:file:bg-gold/15 dark:file:text-gold"
+          />
+        </div>
+        <div>
+          <label for="del-passport-file" class="block text-xs font-semibold uppercase tracking-wider">Unggah Paspor / KTP (PDF/JPG/PNG, maks 5MB)</label>
+          <input
+            id="del-passport-file"
+            name="passport"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-crimson/10 file:px-3 file:py-1 file:font-semibold file:text-crimson dark:border-cream/20 dark:file:bg-gold/15 dark:file:text-gold"
           />
         </div>
         <div>
@@ -355,70 +377,89 @@ const apiBaseUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:8080';
 </section>
 
 <script>
-  function wireForm(formId: string, statusId: string, endpoint: string) {
-    const form = document.getElementById(formId) as HTMLFormElement | null;
-    const status = document.getElementById(statusId);
-    if (!form || !status) return;
+  import { apiFetch } from '../lib/api';
 
-    const apiBase = form.getAttribute('data-api-base') || 'http://localhost:8080';
+  const delForm = document.getElementById('delegate-form') as HTMLFormElement | null;
+  const delStatus = document.getElementById('delegate-status');
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-      if (submitBtn) submitBtn.disabled = true;
+  delForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!delStatus) return;
+    const submitBtn = delForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    if (submitBtn) submitBtn.disabled = true;
 
-      status.textContent = 'Mengirim data...';
-      status.className = 'text-sm font-medium text-ink/70 dark:text-cream/70';
+    delStatus.textContent = 'Mengunggah berkas & mengirim pendaftaran...';
+    delStatus.className = 'text-sm font-medium text-ink/70 dark:text-cream/70';
 
-      const formData = new FormData(form);
-      const payload = Object.fromEntries(formData.entries());
+    const raw = new FormData(delForm);
+    const fd = new FormData();
+    fd.append('full_name', String(raw.get('full_name') || ''));
+    fd.append('email', String(raw.get('email') || ''));
+    fd.append('password', String(raw.get('password') || ''));
+    fd.append('dob', String(raw.get('date_of_birth') || ''));
+    fd.append('nationality', String(raw.get('country') || ''));
+    fd.append('institution', String(raw.get('institution') || ''));
+    fd.append('phone', String(raw.get('whatsapp') || ''));
+    const track = String(raw.get('funding_track') || 'partially_funded');
+    fd.append('funding_type', track === 'fully_funded' ? 'fully_funded' : 'partially_funded');
+    fd.append('commission', String(raw.get('commission') || ''));
+    fd.append('motivation_essay', String(raw.get('motivation_essay') || ''));
+    fd.append('project_idea', String(raw.get('project_idea') || ''));
+    fd.append('consent_agreed', raw.get('consent_accepted') ? 'true' : 'false');
 
-      try {
-        const res = await fetch(`${apiBase}${endpoint}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || 'Gagal mengirim pendaftaran. Periksa kembali isian Anda.');
-        }
-        status.textContent = data.message || 'Pendaftaran berhasil diterima!';
-        status.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+    const cvFile = raw.get('cv');
+    if (cvFile instanceof File && cvFile.size > 0) fd.append('cv', cvFile);
+    const passFile = raw.get('passport');
+    if (passFile instanceof File && passFile.size > 0) fd.append('passport', passFile);
 
-        if (data.id) {
-          const existingTicket = form.parentElement?.querySelector('.eticket-card');
-          if (existingTicket) existingTicket.remove();
+    try {
+      const data = await apiFetch<{ message: string; delegate_id: string }>('/api/public/register', {
+        method: 'POST',
+        body: fd,
+      });
+      delStatus.innerHTML = `${data.message} ID Anda: <strong>${data.delegate_id}</strong>. Silakan <a href="/login" class="underline font-bold">Login ke Portal Delegasi</a>.`;
+      delStatus.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+      delForm.reset();
+    } catch (err: any) {
+      delStatus.textContent = err?.message || 'Gagal mengirim pendaftaran.';
+      delStatus.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
 
-          const name = String(payload.full_name || payload.organization_name || 'Peserta');
-          const role = formId.includes('delegate') ? 'Delegate' : 'Partner / Sponsor';
-          const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(data.id)}`;
+  const prtForm = document.getElementById('partner-form') as HTMLFormElement | null;
+  const prtStatus = document.getElementById('partner-status');
 
-          const card = document.createElement('div');
-          card.className = 'eticket-card mt-5 p-5 rounded-2xl border-2 border-dashed border-gold/60 bg-ivory dark:bg-obsidian/80 flex flex-col sm:flex-row items-center gap-5';
-          card.innerHTML = `
-            <img src="${qrUrl}" alt="QR Code ${data.id}" width="140" height="140" class="rounded-xl bg-white p-2 border border-gold/30 shrink-0" />
-            <div class="text-center sm:text-left space-y-1.5 flex-1">
-              <p class="text-[11px] font-bold uppercase tracking-widest text-gold-deep dark:text-gold">E-Ticket AYGD Summit 2027</p>
-              <p class="text-lg font-bold text-charcoal dark:text-ivory">${name}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-300">${role} • Lombok, 3–6 Juni 2027</p>
-              <p class="inline-block font-mono text-sm font-bold px-3 py-1 rounded-lg bg-crimson/10 text-crimson dark:bg-gold/15 dark:text-gold">${data.id}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 pt-1">Simpan atau screenshot QR Code ini untuk proses check-in di lokasi acara.</p>
-            </div>
-          `;
-          status.insertAdjacentElement('afterend', card);
-        }
+  prtForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!prtStatus) return;
+    const submitBtn = prtForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    if (submitBtn) submitBtn.disabled = true;
 
-        form.reset();
-      } catch (err) {
-        status.textContent = err instanceof Error ? err.message : 'Terjadi kesalahan jaringan.';
-        status.className = 'text-sm font-semibold text-crimson dark:text-red-400';
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    });
-  }
+    prtStatus.textContent = 'Mengirim pengajuan kemitraan...';
+    prtStatus.className = 'text-sm font-medium text-ink/70 dark:text-cream/70';
 
-  wireForm('delegate-form', 'delegate-status', '/api/v1/registrations/delegate');
-  wireForm('partner-form', 'partner-status', '/api/v1/registrations/partner');
+    const raw = new FormData(prtForm);
+    try {
+      const data = await apiFetch<{ message: string }>('/api/public/partner', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: String(raw.get('contact_person') || ''),
+          email: String(raw.get('email') || ''),
+          organization: String(raw.get('organization_name') || ''),
+          subject: String(raw.get('partnership_tier') || ''),
+          message: `WhatsApp: ${raw.get('whatsapp') || ''} | Catatan: ${raw.get('notes') || ''}`,
+        }),
+      });
+      prtStatus.textContent = data.message || 'Pengajuan kemitraan berhasil dikirim!';
+      prtStatus.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400';
+      prtForm.reset();
+    } catch (err: any) {
+      prtStatus.textContent = err?.message || 'Gagal mengirim pengajuan.';
+      prtStatus.className = 'text-sm font-semibold text-crimson dark:text-red-400';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
 </script>

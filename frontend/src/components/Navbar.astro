@@ -44,10 +44,11 @@
       </button>
 
       <a
-        href="/daftar"
+        id="nav-portal-link"
+        href="/login"
         class="hidden rounded-lg bg-crimson px-3.5 py-2 text-xs font-semibold text-cream shadow-sm hover:bg-crimson-dark transition-colors sm:inline-block sm:text-sm"
       >
-        Daftar Delegasi
+        Portal / Login
       </a>
 
       <button
@@ -120,5 +121,15 @@
     const current = document.documentElement.getAttribute('data-lang') || 'id';
     applyLang(current === 'id' ? 'en' : 'id');
   });
+
+  const portalLink = document.getElementById('nav-portal-link') as HTMLAnchorElement | null;
+  const token = localStorage.getItem('aygd_token');
+  const role = localStorage.getItem('aygd_role');
+  if (portalLink && token) {
+    portalLink.textContent = 'Dashboard';
+    if (role === 'admin' || role === 'panelist') portalLink.href = '/admin';
+    else if (role === 'scanner') portalLink.href = '/scanner';
+    else portalLink.href = '/dashboard';
+  }
 </script>
 

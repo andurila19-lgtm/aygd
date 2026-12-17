@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Scanner Check-In Lapangan — AYGD Summit 2027"
+  description="Antarmuka petugas lapangan untuk memindai QR Code check-in delegasi di titik Arrival dan Mangrove."
+>
+  <Navbar />
+  <main class="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Event Operations</span>
+        <h1 class="mt-1 font-serif text-3xl font-bold tracking-tight">Scanner Check-In</h1>
+      </div>
+      <button
+        id="scanner-logout"
+        type="button"
+        class="rounded-xl border border-ink/20 px-3.5 py-2 text-xs font-bold hover:border-crimson dark:border-cream/20"
+      >
+        Keluar
+      </button>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312]">
+      <form id="scan-form" class="space-y-4">
+        <div>
+          <label for="scan-checkpoint" class="block text-xs font-semibold uppercase tracking-wider">Titik Checkpoint</label>
+          <select
+            id="scan-checkpoint"
+            name="checkpoint"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-cream px-3.5 py-2.5 text-sm font-semibold focus:border-crimson focus:outline-none dark:border-cream/20 dark:bg-[#120d0c] dark:focus:border-gold"
+          >
+            <option value="arrival">Arrival (Kedatangan / Hotel)</option>
+            <option value="mangrove">Mangrove (Aksi Lapangan Pesisir)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="scan-token" class="block text-xs font-semibold uppercase tracking-wider">QR Token Delegasi</label>
+          <input
+            id="scan-token"
+            name="qr_token"
+            type="text"
+            required
+            autofocus
+            placeholder="Tempel atau scan UUID QR Token..."
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-3 font-mono text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="scan-btn"
+          class="w-full rounded-xl bg-crimson px-5 py-3 text-sm font-bold text-cream hover:bg-crimson-dark transition-colors disabled:opacity-60"
+        >
+          Verifikasi &amp; Check-In
+        </button>
+      </form>
+
+      <div id="scan-result" class="mt-6 hidden rounded-xl border p-4"></div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { apiFetch, clearAuth, getToken, getUserRole } from '../lib/api';
+
+  const token = getToken();
+  const role = getUserRole();
+  if (!token || (role !== 'scanner' && role !== 'admin')) {
+    window.location.href = '/login';
+  }
+
+  document.getElementById('scanner-logout')?.addEventListener('click', () => {
+    clearAuth();
+    window.location.href = '/login';
+  });
+
+  const form = document.getElementById('scan-form') as HTMLFormElement | null;
+  const resultEl = document.getElementById('scan-result');
+  const tokenInput = document.getElementById('scan-token') as HTMLInputElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!resultEl) return;
+
+    const fd = new FormData(form);
+    const qr_token = String(fd.get('qr_token') || '').trim();
+    const checkpoint = String(fd.get('checkpoint') || 'arrival');
+
+    resultEl.className = 'mt-6 rounded-xl border border-ink/15 p-4 text-sm';
+    resultEl.textContent = 'Memvalidasi QR Token...';
+    resultEl.classList.remove('hidden');
+
+    try {
+      const res = await apiFetch<{ message: string; checkpoint: string; delegate: any }>('/api/ops/scan', {
+        method: 'POST',
+        body: JSON.stringify({ qr_token, checkpoint }),
+      });
+
+      resultEl.className = 'mt-6 rounded-xl border border-emerald-500/40 bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200';
+      resultEl.innerHTML = `
+        <p class="text-xs font-bold uppercase tracking-wider">VALID — ${res.message}</p>
+        <p class="mt-1 font-serif text-xl font-bold">${res.delegate.full_name}</p>
+        <p class="text-xs mt-1">${res.delegate.nationality} · ${res.delegate.institution}</p>
+        <p class="text-xs mt-0.5">Komisi: ${res.delegate.commission} (${res.delegate.funding_type})</p>
+      `;
+      if (tokenInput) {
+        tokenInput.value = '';
+        tokenInput.focus();
+      }
+    } catch (err: any) {
+      resultEl.className = 'mt-6 rounded-xl border border-rose-500/40 bg-rose-50 p-4 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200';
+      resultEl.innerHTML = `<p class="text-xs font-bold uppercase tracking-wider">DITOLAK</p><p class="mt-1 text-sm font-semibold">${err?.message || 'Token tidak valid atau sudah pernah scan.'}</p>`;
+    }
+  });
+</script>

@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Portal Login — AYGD Summit 2027"
+  description="Masuk ke Portal Delegasi, Admin/Panitia, Panelis, atau Petugas Scanner AYGD Summit 2027."
+>
+  <Navbar />
+  <main class="mx-auto max-w-md px-4 py-16 sm:px-6 sm:py-24">
+    <div class="rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312] sm:p-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">
+        Portal Resmi
+      </span>
+      <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight">
+        Masuk Akun
+      </h1>
+      <p class="mt-2 text-xs leading-relaxed text-ink/70 dark:text-cream/70">
+        Gunakan email dan kata sandi untuk mengakses Dasbor Delegasi, Admin CMS, Panelis, atau Scanner Check-In.
+      </p>
+
+      <form id="login-form" class="mt-6 space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider">Email</label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            required
+            placeholder="nama@email.com"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider">Kata Sandi</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="mt-1.5 w-full rounded-xl border border-ink/20 bg-transparent px-3.5 py-2.5 text-sm focus:border-crimson focus:outline-none dark:border-cream/20 dark:focus:border-gold"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="login-btn"
+          class="w-full rounded-xl bg-crimson px-5 py-3 text-sm font-bold text-cream shadow-sm hover:bg-crimson-dark transition-colors disabled:opacity-60"
+        >
+          Masuk ke Portal
+        </button>
+
+        <p id="login-status" role="status" class="text-center text-xs font-medium"></p>
+      </form>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { apiFetch, setAuth } from '../lib/api';
+
+  const form = document.getElementById('login-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('login-status');
+  const btn = document.getElementById('login-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!statusEl || !btn) return;
+
+    btn.disabled = true;
+    statusEl.textContent = 'Memverifikasi akun...';
+    statusEl.className = 'text-center text-xs font-medium text-ink/70 dark:text-cream/70';
+
+    const fd = new FormData(form);
+    const email = String(fd.get('email') || '').trim();
+    const password = String(fd.get('password') || '');
+
+    try {
+      const res = await apiFetch<{ token: string; user: { role: string; email: string } }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+
+      setAuth(res.token, res.user.role, res.user.email);
+      statusEl.textContent = 'Berhasil masuk! Mengalihkan...';
+      statusEl.className = 'text-center text-xs font-medium text-emerald-600 dark:text-emerald-400';
+
+      const role = res.user.role;
+      if (role === 'admin' || role === 'panelist') {
+        window.location.href = '/admin';
+      } else if (role === 'scanner') {
+        window.location.href = '/scanner';
+      } else {
+        window.location.href = '/dashboard';
+      }
+    } catch (err: any) {
+      statusEl.textContent = err?.message || 'Gagal masuk. Periksa email dan kata sandi.';
+      statusEl.className = 'text-center text-xs font-medium text-crimson dark:text-gold';
+      btn.disabled = false;
+    }
+  });
+</script>

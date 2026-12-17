@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Dasbor Delegasi & E-Ticket QR — AYGD Summit 2027"
+  description="Portal delegasi AYGD Summit 2027 untuk memantau status seleksi, mengunduh E-Ticket QR Code, dan Letter of Acceptance."
+>
+  <Navbar />
+  <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-gold">Portal Delegasi</span>
+        <h1 class="mt-1 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Dasbor Peserta</h1>
+      </div>
+      <button
+        id="logout-btn"
+        type="button"
+        class="rounded-xl border border-ink/20 px-4 py-2 text-xs font-bold hover:border-crimson hover:text-crimson dark:border-cream/20 dark:hover:border-gold dark:hover:text-gold transition-colors"
+      >
+        Keluar
+      </button>
+    </div>
+
+    <div id="dash-loading" class="mt-8 text-sm text-ink/70 dark:text-cream/70">Memuat data delegasi...</div>
+    <div id="dash-error" class="mt-8 hidden rounded-xl border border-crimson/30 bg-crimson/10 p-4 text-sm font-medium text-crimson dark:text-gold"></div>
+
+    <div id="dash-content" class="mt-8 hidden space-y-6">
+      <!-- Profil & Status -->
+      <div class="rounded-2xl border border-crimson/15 bg-white p-6 shadow-sm dark:border-gold/15 dark:bg-[#1a1312]">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4 dark:border-cream/10">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-ink/55 dark:text-cream/55">Nama Delegasi</p>
+            <h2 id="del-name" class="font-serif text-2xl font-bold"></h2>
+          </div>
+          <span id="del-status-badge" class="rounded-full px-3.5 py-1 text-xs font-bold uppercase"></span>
+        </div>
+
+        <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-xs text-ink/60 dark:text-cream/60">ID Delegasi</dt>
+            <dd id="del-id" class="font-mono font-semibold"></dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink/60 dark:text-cream/60">Negara &amp; Institusi</dt>
+            <dd id="del-origin" class="font-semibold"></dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink/60 dark:text-cream/60">Jalur &amp; Komisi</dt>
+            <dd id="del-track" class="font-semibold"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- E-Ticket QR Resmi -->
+      <div id="ticket-card" class="hidden rounded-2xl border-2 border-dashed border-gold/60 bg-white p-6 shadow-sm dark:bg-[#1a1312]">
+        <div class="flex flex-col items-center gap-6 sm:flex-row">
+          <div class="shrink-0 rounded-xl border border-gold/30 bg-white p-3">
+            <img id="qr-img" alt="E-Ticket QR Code" width="180" height="180" class="h-44 w-44 object-contain" />
+          </div>
+          <div class="flex-1 space-y-2 text-center sm:text-left">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-crimson dark:text-gold">
+              E-Ticket Resmi AYGD Summit 2027
+            </span>
+            <h3 class="font-serif text-2xl font-bold">Tiket Check-In QR Code</h3>
+            <p class="text-xs leading-relaxed text-ink/75 dark:text-cream/75">
+              Tunjukkan QR Code ini kepada petugas di titik kedatangan (<strong>Arrival</strong>) dan aksi lapangan (<strong>Mangrove</strong>).
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2 sm:justify-start">
+              <a
+                id="download-qr-btn"
+                download="AYGD-2027-Ticket-QR.png"
+                class="rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-cream hover:bg-crimson-dark transition-colors"
+              >
+                Unduh QR Code (PNG)
+              </a>
+              <a
+                id="download-loa-btn"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden rounded-xl border border-crimson/30 px-4 py-2 text-xs font-bold text-crimson hover:bg-crimson hover:text-cream transition-colors dark:border-gold/30 dark:text-gold"
+              >
+                Unduh Letter of Acceptance (LoA)
+              </a>
+            </div>
+            <p id="checkin-summary" class="pt-2 text-xs font-medium text-ink/70 dark:text-cream/70"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { API_BASE, apiFetch, clearAuth, getToken } from '../lib/api';
+
+  const token = getToken();
+  if (!token) {
+    window.location.href = '/login';
+  }
+
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    clearAuth();
+    window.location.href = '/login';
+  });
+
+  const statusMap: Record<string, { label: string; cls: string }> = {
+    pending: { label: 'Menunggu Seleksi', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' },
+    accepted_full: { label: 'Lolos (Fully Funded)', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' },
+    accepted_partial: { label: 'Lolos (Partially Funded)', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' },
+    rejected: { label: 'Belum Lolos', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200' },
+  };
+
+  async function loadDashboard() {
+    const loading = document.getElementById('dash-loading');
+    const errBox = document.getElementById('dash-error');
+    const content = document.getElementById('dash-content');
+
+    try {
+      const res = await apiFetch<{ delegate: any; ticket: any }>('/api/delegate/me');
+      const d = res.delegate;
+      const t = res.ticket;
+
+      (document.getElementById('del-name') as HTMLElement).textContent = d.full_name;
+      (document.getElementById('del-id') as HTMLElement).textContent = d.id;
+      (document.getElementById('del-origin') as HTMLElement).textContent = `${d.nationality} · ${d.institution}`;
+      (document.getElementById('del-track') as HTMLElement).textContent = `${d.funding_type} · ${d.commission}`;
+
+      const st = statusMap[d.selection_status] || statusMap.pending;
+      const badge = document.getElementById('del-status-badge') as HTMLElement;
+      badge.textContent = st.label;
+      badge.className = `rounded-full px-3.5 py-1 text-xs font-bold uppercase ${st.cls}`;
+
+      if (t && (d.selection_status === 'accepted_full' || d.selection_status === 'accepted_partial')) {
+        const qrRes = await fetch(`${API_BASE}/api/delegate/ticket/qr`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (qrRes.ok) {
+          const blob = await qrRes.blob();
+          const url = URL.createObjectURL(blob);
+          (document.getElementById('qr-img') as HTMLImageElement).src = url;
+          (document.getElementById('download-qr-btn') as HTMLAnchorElement).href = url;
+        }
+
+        if (t.loa_url) {
+          const loaBtn = document.getElementById('download-loa-btn') as HTMLAnchorElement;
+          loaBtn.href = t.loa_url.startsWith('http') ? t.loa_url : `${API_BASE}${t.loa_url}`;
+          loaBtn.classList.remove('hidden');
+        }
+
+        (document.getElementById('checkin-summary') as HTMLElement).textContent =
+          `Check-In Arrival: ${t.checked_in_arrival ? 'Sudah' : 'Belum'} · Check-In Mangrove: ${t.checked_in_mangrove ? 'Sudah' : 'Belum'}`;
+
+        document.getElementById('ticket-card')?.classList.remove('hidden');
+      }
+
+      loading?.classList.add('hidden');
+      content?.classList.remove('hidden');
+    } catch (err: any) {
+      loading?.classList.add('hidden');
+      if (errBox) {
+        errBox.textContent = err?.message || 'Gagal memuat dasbor.';
+        errBox.classList.remove('hidden');
+      }
+    }
+  }
+
+  loadDashboard();
+</script>
